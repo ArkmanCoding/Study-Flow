@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyFlow – دستیار هوشمند مطالعه</title>
+<meta name="description" content="دستیار صوتی مطالعه: برنامه‌ریزی روتین امتحانات، تایمر هوشمند صوتی، مینی‌آزمون و گزارش عملکرد">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232f6fff'/%3E%3Cstop offset='1' stop-color='%2334d1a5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 40c4 3 9 4 14 4s10-1 14-4M32 16v22M22 22l10 6 10-6' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== پس‌زمینهٔ تزئینی ===== -->
+<div class="bg-decor" aria-hidden="true">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="blob1" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#2f6fff" stop-opacity=".28"/><stop offset="100%" stop-color="#2f6fff" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="blob2" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#34d1a5" stop-opacity=".22"/><stop offset="100%" stop-color="#34d1a5" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="200" cy="140" r="380" fill="url(#blob1)"/>
+    <circle cx="1260" cy="720" r="420" fill="url(#blob2)"/>
+    <circle cx="1150" cy="150" r="240" fill="url(#blob1)"/>
+    <circle cx="360" cy="800" r="300" fill="url(#blob2)"/>
+  </svg>
+</div>
+
+<!-- ===== اسپرایت آیکون‌های SVG ===== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.8 5.5 3.8 9S14.6 18.5 12 21c-2.6-2.5-3.8-5.5-3.8-9S9.4 5.5 12 3z"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.2 9a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 5H7l6 7-6 7h11"/></symbol>
+  <symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 5h8M8 3v2c0 4-2 7-5 9M6 11c1.5 3 4 5 7 6"/><path d="M13 21l4.5-11L22 21M14.8 17h5.4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6-5.4-2.9L6.6 19.7l1.1-6L3.2 9.4l6.1-.8z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 5v5h5"/><path d="M4.6 13a8 8 0 1 0 1.7-6.3L4 10"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1.5 1.5 0 0 0 1.5 1.4h7A1.5 1.5 0 0 0 17 20L18 7M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.2-2.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01M8.5 13.8h7"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.5-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.5-1a7 7 0 0 0 2 1.2L10 21h4l.4-2.6a7 7 0 0 0 2-1.2l2.5 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"/><path d="M12 14v4M8.5 21h7M10 18h4"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9a4.3 4.3 0 0 1 0 6M18 6.7a8 8 0 0 1 0 10.6"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 4L3 11l6.5 2.5L12 20z"/><path d="M21 4l-11.5 9.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V9M10 20V4M16 20v-8M21 20H3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5L22 20H2z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 3A3.5 3.5 0 0 0 6 6.5c-2 .5-3 2-3 4 0 1.4.7 2.6 1.7 3.3A3.6 3.6 0 0 0 8 19h1.5"/><path d="M14.5 3A3.5 3.5 0 0 1 18 6.5c2 .5 3 2 3 4 0 1.4-.7 2.6-1.7 3.3A3.6 3.6 0 0 1 16 19h-1.5"/><path d="M12 3v18M8.5 8h2M13.5 12h2"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 3s1 3-1.5 6C8 11.5 7 13 7 15a5 5 0 0 0 10 0c0-2-1-3.5-2-4.5-.5 1.5-1.5 2-2.5 2 .5-2 0-4-1.5-6C10.5 5 12 3 12 3z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></symbol>
+</svg>
+
+<!-- ===== سرصفحه ===== -->
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2f6fff"/><stop offset="1" stop-color="#34d1a5"/>
+        </linearGradient>
+      </defs>
+      <rect x="3" y="3" width="58" height="58" rx="18" fill="url(#logoGrad)"/>
+      <path d="M17 40c4.5 3.4 9.7 4.8 15 4.8S42.5 43.4 47 40" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M32 15v24M21.5 21.5L32 27.5l10.5-6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-text">
+      <h1>StudyFlow</h1>
+      <span>دستیار هوشمند مطالعه</span>
+    </div>
+  </div>
+  <div class="topbar-side">
+    <div id="aiChip" class="chip chip-ai" title="وضعیت هوش مصنوعی">
+      <svg class="ic"><use href="#i-sparkle"/></svg><span>هوشمند</span>
+    </div>
+    <div id="examChip" class="chip chip-exam" title="امتحان بعدی">
+      <svg class="ic"><use href="#i-cal"/></svg><span></span>
+    </div>
+  </div>
+</header>
+
+<!-- ===== ناوبری ===== -->
+<nav class="tabs" id="mainTabs">
+  <button class="tab active" data-view="dashboard"><svg class="ic"><use href="#i-grid"/></svg><span>داشبورد</span></button>
+  <button class="tab" data-view="planner"><svg class="ic"><use href="#i-list"/></svg><span>برنامه و جلسات</span></button>
+  <button class="tab" data-view="timer"><svg class="ic"><use href="#i-clock"/></svg><span>تایمر</span></button>
+  <button class="tab" data-view="quiz"><svg class="ic"><use href="#i-brain"/></svg><span>آزمون</span></button>
+  <button class="tab" data-view="chat"><svg class="ic"><use href="#i-chat"/></svg><span>دستیار هوشمند</span></button>
+  <button class="tab" data-view="reports"><svg class="ic"><use href="#i-chart"/></svg><span>گزارش‌ها</span></button>
+  <button class="tab" data-view="routine"><svg class="ic"><use href="#i-cal"/></svg><span>روتین</span></button>
+  <button class="tab" data-view="settings"><svg class="ic"><use href="#i-gear"/></svg><span>تنظیمات</span></button>
+</nav>
+
+<main id="main">
+
+<!-- ================= داشبورد ================= -->
+<section class="view active" id="view-dashboard">
+  <div class="dash-grid">
+
+    <div class="card hero-card">
+      <div class="hero-right">
+        <div class="hero-date" id="heroDate"></div>
+        <h2 id="heroGreeting">سلام! آمادهٔ مطالعه‌ای؟</h2>
+        <p class="hero-plan" id="heroPlanTitle"></p>
+        <div class="current-focus" id="currentFocus"></div>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" id="btnStartPlan">
+            <svg class="ic"><use href="#i-play"/></svg> شروع برنامه
+          </button>
+          <button class="btn btn-ghost btn-lg" id="btnOpenPlanner">
+            <svg class="ic"><use href="#i-list"/></svg> برنامهٔ امروز
+          </button>
+        </div>
+      </div>
+      <div class="hero-ring">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 200 200" class="progress-ring" id="dashRing">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#2f6fff"/><stop offset="1" stop-color="#34d1a5"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(47,111,255,.12)" stroke-width="16"/>
+            <circle cx="100" cy="100" r="86" fill="none" stroke="url(#ringGrad)" stroke-width="16"
+                    stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"
+                    transform="rotate(-90 100 100)" id="dashRingFg"/>
+          </svg>
+          <div class="ring-center">
+            <strong id="dashProgressPct">۰٪</strong>
+            <span>پیشرفت امروز</span>
+          </div>
+        </div>
+        <div class="ring-caption" id="dashRingCaption"></div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><svg class="stat-ic ic-blue"><use href="#i-check"/></svg><div><strong id="statDone">۰</strong><span>جلسهٔ تکمیل‌شده (امروز)</span></div></div>
+      <div class="stat-card"><svg class="stat-ic ic-mint"><use href="#i-clock"/></svg><div><strong id="statTime">۰ دقیقه</strong><span>مجموع زمان مطالعه</span></div></div>
+      <div class="stat-card"><svg class="stat-ic ic-violet"><use href="#i-brain"/></svg><div><strong id="statQuiz">۰</strong><span>آزمون انجام‌شده</span></div></div>
+      <div class="stat-card"><svg class="stat-ic ic-orange"><use href="#i-trophy"/></svg><div><strong id="statAvg">—</strong><span>میانگین نمرهٔ آزمون‌ها</span></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3><svg class="ic"><use href="#i-list"/></svg> برنامهٔ مطالعهٔ امروز</h3>
+        <button class="btn btn-ghost btn-sm" data-goto="planner">مدیریت جلسات</button>
+      </div>
+      <div id="dashSessions" class="session-list"></div>
+      <p class="empty-note" id="dashSessionsEmpty" hidden>برای امروز جلسه‌ای ثبت نشده است. از بخش «برنامه و جلسات» برنامهٔ روتین این روز را بارگذاری کن.</p>
+    </div>
+
+    <div class="card warn-card" id="threeNotesCard">
+      <div class="card-head">
+        <h3><svg class="ic ic-orange"><use href="#i-warn"/></svg> سه نکتهٔ مهم برای دقیق‌تر شدن برنامه</h3>
+      </div>
+      <div class="notes-grid" id="threeNotes"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3><svg class="ic ic-mint"><use href="#i-check"/></svg> چک‌لیست روزانه</h3>
+        <span class="chip" id="checklistPct"></span>
+      </div>
+      <div id="dailyChecklist" class="checklist"></div>
+    </div>
+
+    <div class="card golden-card">
+      <svg class="golden-ic" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+      <p><b>قانون طلایی:</b> <span id="goldenRuleText"></span></p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3><svg class="ic ic-blue"><use href="#i-cal"/></svg> امتحان‌های نوبت اول</h3>
+        <span class="chip">بازهٔ روتین: ۲ تا ۲۳ دی</span>
+      </div>
+      <div id="examStrip" class="exam-strip"></div>
+    </div>
+
+    <div class="card night-card">
+      <div class="card-head">
+        <h3><svg class="ic ic-violet"><use href="#i-star"/></svg> ارزیابی شبانه</h3>
+        <button class="btn btn-ghost btn-sm" id="btnNightEval">ثبت ارزیابی</button>
+      </div>
+      <div id="nightEvalSummary" class="night-summary"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= برنامه و جلسات ================= -->
+<section class="view" id="view-planner">
+  <div class="planner-grid">
+    <div class="card">
+      <div class="card-head">
+        <h3><svg class="ic"><use href="#i-list"/></svg> جلسات روز</h3>
+        <div class="day-nav">
+          <button class="btn btn-ghost btn-sm" id="dayPrev"><svg class="ic"><use href="#i-next"/></svg></button>
+          <div class="chip" id="plannerDayChip"></div>
+          <button class="btn btn-ghost btn-sm" id="dayNext"><svg class="ic"><use href="#i-prev"/></svg></button>
+        </div>
+      </div>
+      <button class="btn btn-soft" id="btnLoadRoutine" style="width:100%;margin-bottom:12px">
+        <svg class="ic"><use href="#i-download"/></svg> بارگذاری برنامهٔ روتین این روز (جایگزین جلسات فعلی)
+      </button>
+      <div id="planList" class="session-list editable"></div>
+      <p class="empty-note" id="planEmpty" hidden>هنوز جلسه‌ای برای این روز نیست؛ با فرم روبه‌رو (در موبایل: پایین صفحه) جلسه اضافه کن یا برنامهٔ روتین را بارگذاری کن.</p>
+      <div class="plan-summary" id="planSummary"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic ic-blue"><use href="#i-plus"/></svg> افزودن جلسهٔ مطالعه</h3></div>
+      <form id="sessionForm" class="form">
+        <label>نام درس
+          <select id="fSubject" required></select>
+        </label>
+        <label>شمارهٔ درس یا فصل
+          <select id="fUnit" required></select>
+        </label>
+        <label>موضوع مطالعه
+          <input type="text" id="fTopic" placeholder="مثلاً: مفاهیم اصلی + نکات مهم" required>
+        </label>
+        <div class="form-row">
+          <label>مدت مطالعه (دقیقه)
+            <input type="number" id="fStudy" min="5" max="180" value="50" required>
+          </label>
+          <label>مدت استراحت (دقیقه)
+            <input type="number" id="fBreak" min="0" max="60" value="10" required>
+          </label>
+        </div>
+        <label>تعداد سؤال آزمون پایانی
+          <input type="number" id="fQuiz" min="0" max="20" value="5" required>
+        </label>
+        <div class="hint" id="subjectMethod"></div>
+        <button type="submit" class="btn btn-primary"><svg class="ic"><use href="#i-plus"/></svg> افزودن به برنامه</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================= تایمر ================= -->
+<section class="view" id="view-timer">
+  <div class="timer-grid">
+    <div class="card timer-card">
+      <div class="timer-phase" id="timerPhase">آماده</div>
+      <div class="ring-wrap big">
+        <svg viewBox="0 0 200 200" class="progress-ring" id="timerRing">
+          <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(47,111,255,.12)" stroke-width="14"/>
+          <circle cx="100" cy="100" r="86" fill="none" stroke="url(#ringGrad)" stroke-width="14"
+                  stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"
+                  transform="rotate(-90 100 100)" id="timerRingFg"/>
+        </svg>
+        <div class="ring-center">
+          <strong class="timer-display" id="timerDisplay">۰۰:۰۰</strong>
+          <span id="timerStateLabel">برای شروع، دکمهٔ پایین را بزن</span>
+        </div>
+      </div>
+      <div class="timer-session" id="timerSession"></div>
+      <div class="timer-controls" id="timerControls">
+        <button class="btn btn-primary btn-lg" id="btnTimerStart"><svg class="ic"><use href="#i-play"/></svg> شروع جلسه</button>
+        <button class="btn btn-soft" id="btnTimerPause" hidden><svg class="ic"><use href="#i-pause"/></svg> توقف</button>
+        <button class="btn btn-soft" id="btnTimerResume" hidden><svg class="ic"><use href="#i-play"/></svg> ادامه</button>
+        <button class="btn btn-ghost" id="btnTimerRestart" hidden><svg class="ic"><use href="#i-restart"/></svg> شروع مجدد</button>
+        <button class="btn btn-danger-ghost" id="btnTimerEnd" hidden><svg class="ic"><use href="#i-stop"/></svg> پایان جلسه</button>
+      </div>
+      <div class="timer-next" id="timerNext"></div>
+    </div>
+
+    <div class="timer-side">
+      <div class="card">
+        <div class="card-head"><h3><svg class="ic ic-mint"><use href="#i-check"/></svg> روتین تمرکز – قبل از هر جلسه</h3></div>
+        <div id="focusRoutine" class="checklist"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><svg class="ic"><use href="#i-vol"/></svg> صدا و گوینده</h3></div>
+        <div class="form">
+          <label class="switch-row">
+            <span>گویندهٔ فارسی (اعلام وظایف)</span>
+            <input type="checkbox" id="setTts" checked class="switch">
+          </label>
+          <label>صدای گوینده
+            <select id="voiceSelect"></select>
+          </label>
+          <label class="switch-row">
+            <span>صداهای اعلان (شروع/پایان)</span>
+            <input type="checkbox" id="setSfx" checked class="switch">
+          </label>
+          <button class="btn btn-soft" id="btnVoiceTest"><svg class="ic"><use href="#i-vol"/></svg> تست گوینده</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= آزمون ================= -->
+<section class="view" id="view-quiz">
+  <div class="card quiz-card" id="quizIdle">
+    <div class="quiz-idle-icon">
+      <svg viewBox="0 0 24 24"><use href="#i-brain"/></svg>
+    </div>
+    <h2>مینی‌آزمون هوشمند</h2>
+    <p>در پایان هر جلسهٔ مطالعه، از همان درس و مبحثی که خوانده‌ای آزمون گرفته می‌شود.<br>
+    منبع سؤال‌ها: <b>متن درس / یادداشت‌ها / بانک سؤال</b> که خودت وارد می‌کنی، یا <b>تولید با هوش مصنوعی</b> (در صورت اتصال به اینترنت).<br>
+    بدون منبع معتبر، هیچ سؤالی ساخته نمی‌شود.</p>
+    <div class="quiz-source-tools">
+      <button class="btn btn-primary" id="btnQuizStart"><svg class="ic"><use href="#i-play"/></svg> شروع آزمون جلسهٔ آخر</button>
+      <button class="btn btn-soft" id="btnOpenBank"><svg class="ic"><use href="#i-edit"/></svg> متن درس و بانک سؤال</button>
+    </div>
+  </div>
+
+  <div class="card quiz-card" id="quizBuilding" hidden>
+    <h3 id="quizBuildTitle">در حال آماده‌سازی آزمون…</h3>
+    <p id="quizBuildMsg"></p>
+    <div class="spinner" aria-hidden="true"></div>
+    <div class="quiz-source-pick" id="quizSourcePick" hidden>
+      <p>منبع سؤال برای این مبحث را انتخاب کن:</p>
+      <div class="form">
+        <label>متن درس / یادداشت (در صورت وجود)
+          <select id="srcSelect"></select>
+        </label>
+        <label>بانک سؤال ذخیره‌شده
+          <select id="bankSelect"></select>
+        </label>
+        <button class="btn btn-primary" id="btnQuizGenerate"><svg class="ic"><use href="#i-sparkle"/></svg> تولید سؤال با هوش مصنوعی</button>
+        <button class="btn btn-soft" id="btnQuizFromBank"><svg class="ic"><use href="#i-list"/></svg> استفاده از بانک سؤال</button>
+        <button class="btn btn-ghost" id="btnAddSourceNow"><svg class="ic"><use href="#i-plus"/></svg> وارد کردن متن درس/سؤال جدید</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card quiz-card" id="quizRun" hidden>
+    <div class="quiz-head">
+      <div>
+        <h3 id="quizSubjectTitle"></h3>
+        <span class="chip" id="quizTopicChip"></span>
+      </div>
+      <span class="chip chip-blue" id="quizCounter"></span>
+    </div>
+    <div class="quiz-progress"><div id="quizProgressBar"></div></div>
+    <div id="quizQuestionWrap"></div>
+    <div class="quiz-nav">
+      <button class="btn btn-ghost" id="btnQuizPrev"><svg class="ic"><use href="#i-next"/></svg> قبلی</button>
+      <button class="btn btn-primary" id="btnQuizNext">بعدی <svg class="ic"><use href="#i-prev"/></svg></button>
+    </div>
+    <p class="hint" id="quizAnswerHint">پس از انتخاب گزینه، پاسخ صحیح و توضیح کوتاه نمایش داده می‌شود. در سؤال تشریحی، خودت پاسخت را با پاسخ مرجع مقایسه و ارزیابی می‌کنی.</p>
+    <div id="quizFeedback" class="quiz-feedback" hidden></div>
+  </div>
+
+  <div class="card quiz-card" id="quizDone" hidden>
+    <div class="score-wrap">
+      <svg viewBox="0 0 200 200" class="progress-ring score-ring">
+        <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(47,111,255,.12)" stroke-width="16"/>
+        <circle cx="100" cy="100" r="86" fill="none" stroke="url(#ringGrad)" stroke-width="16"
+                stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"
+                transform="rotate(-90 100 100)" id="scoreRingFg"/>
+      </svg>
+      <div class="ring-center"><strong id="scorePct">۰٪</strong><span>نمرهٔ نهایی</span></div>
+    </div>
+    <div class="score-stats" id="scoreStats"></div>
+    <div id="weakList" class="weak-list"></div>
+    <div id="quizReview" class="quiz-review"></div>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="btnGoReport"><svg class="ic"><use href="#i-chart"/></svg> مشاهدهٔ گزارش کامل</button>
+      <button class="btn btn-ghost" id="btnQuizToDash"><svg class="ic"><use href="#i-grid"/></svg> بازگشت به داشبورد</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= دستیار هوشمند (چت) ================= -->
+<section class="view" id="view-chat">
+  <div class="card chat-card">
+    <div class="card-head">
+      <h3><svg class="ic ic-blue"><use href="#i-sparkle"/></svg> دستیار هوشمند StudyFlow</h3>
+      <button class="btn btn-ghost btn-sm" id="btnClearChat"><svg class="ic"><use href="#i-trash"/></svg> پاک کردن گفتگو</button>
+    </div>
+    <div class="chat-info" id="chatInfo">دستیار، برنامهٔ روتین، برنامهٔ امروز، امتحان‌ها و نتایج آزمون‌های تو را می‌شناسد. برای کارکرد هوشمند به اینترنت نیاز است.</div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-quick" id="chatQuick">
+      <button class="chip-btn" data-q="برای امروز دقیقاً چی بخونم؟">برای امروز چی بخونم؟</button>
+      <button class="chip-btn" data-q="از درس امروز چند سؤال ازم بپرس">سؤال از درس امروز</button>
+      <button class="chip-btn" data-q="چطوری مبحث ضعیفم رو رفع اشکال کنم؟">رفع اشکال مبحث ضعیف</button>
+      <button class="chip-btn" data-q="یه انگیزهٔ خوب بهم بده!">انگیزه بده!</button>
+    </div>
+    <div class="chat-input-row">
+      <textarea id="chatInput" rows="1" placeholder="سؤالت را بنویس… (Enter برای ارسال)"></textarea>
+      <button class="btn btn-primary" id="btnChatSend"><svg class="ic"><use href="#i-send"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= گزارش‌ها ================= -->
+<section class="view" id="view-reports">
+  <div class="reports-grid">
+    <div class="card" id="lastReportCard">
+      <div class="card-head"><h3><svg class="ic ic-mint"><use href="#i-trophy"/></svg> گزارش آخرین جلسه</h3></div>
+      <div id="lastReport" class="empty-note">هنوز جلسه‌ای تکمیل نشده است. یک جلسه را با تایمر اجرا کن تا اینجا گزارش عملکردش بیاید.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic"><use href="#i-chart"/></svg> مطالعهٔ ۷ روز اخیر</h3></div>
+      <div id="weekChart" class="week-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic ic-orange"><use href="#i-warn"/></svg> نقاط ضعف جمع‌بندی‌شده</h3>
+      <button class="btn btn-ghost btn-sm" id="btnAskWeak">از دستیار بپرس</button></div>
+      <div id="weakTopics" class="empty-note">پس از انجام آزمون‌ها، مباحثی که در آن‌ها ضعف داری اینجا جمع می‌شود.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic"><use href="#i-list"/></svg> تاریخچهٔ جلسات و آزمون‌ها</h3>
+      <button class="btn btn-ghost btn-sm" id="btnExportData"><svg class="ic"><use href="#i-download"/></svg> خروجی JSON</button></div>
+      <div class="table-wrap"><table class="tbl" id="historyTable"><thead><tr><th>تاریخ</th><th>درس</th><th>مبحث</th><th>زمان</th><th>نمره</th></tr></thead><tbody></tbody></table></div>
+      <p class="empty-note" id="historyEmpty" hidden>هنوز سابقه‌ای ثبت نشده.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic ic-violet"><use href="#i-star"/></svg> مرور فاصله‌دار پیشنهادی</h3></div>
+      <ul class="plain-list" id="spacedList"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= روتین ================= -->
+<section class="view" id="view-routine">
+  <div class="routine-grid">
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic"><use href="#i-cal"/></svg> برنامهٔ امتحانات نوبت اول – نهم</h3></div>
+      <div class="table-wrap"><table class="tbl" id="examTable"><thead><tr><th>تاریخ</th><th>درس امتحان</th><th>مانده تا امتحان</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic ic-blue"><use href="#i-list"/></svg> برنامهٔ روزانهٔ روتین (۲ تا ۲۳ دی)</h3></div>
+      <div class="table-wrap"><table class="tbl" id="routineTable"><thead><tr><th>روز</th><th>برنامهٔ اصلی</th><th>ریاضی / مکمل</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic ic-mint"><use href="#i-brain"/></svg> روش مطالعهٔ هر درس</h3></div>
+      <div class="table-wrap"><table class="tbl" id="methodTable"><thead><tr><th>درس</th><th>کاری که باید انجام بدهی</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic"><use href="#i-clock"/></svg> روتین ثابت روزانه (حدود ۲ ساعت و ۳۰ دقیقه)</h3></div>
+      <div class="routine-flow" id="routineFlow"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic ic-blue"><use href="#i-check"/></svg> قوانین روزانه</h3></div>
+      <ul class="plain-list" id="rulesList"></ul>
+      <div class="hint" id="finalGoalHint"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic ic-violet"><use href="#i-star"/></svg> تنظیم پیشنهادی پومودورو</h3></div>
+      <div class="pomo-row">
+        <div class="pomo-box"><strong>۴۵</strong><span>دقیقه مطالعه</span></div>
+        <div class="pomo-box"><strong>۱۰</strong><span>استراحت کوتاه</span></div>
+        <div class="pomo-box"><strong>۲۰</strong><span>استراحت بلند</span></div>
+      </div>
+      <p class="hint">بعد از هر چهار جلسهٔ مطالعه، استراحت بلند داشته باش.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= تنظیمات ================= -->
+<section class="view" id="view-settings">
+  <div class="settings-grid">
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic"><use href="#i-vol"/></svg> صدا و گوینده</h3></div>
+      <div class="form">
+        <label class="switch-row"><span>گویندهٔ فارسی</span><input type="checkbox" id="setTts2" class="switch"></label>
+        <label>صدای گوینده<select id="voiceSelect2"></select></label>
+        <label>سرعت گویندگی<span class="range-val" id="rateVal"></span><input type="range" id="setRate" min="0.6" max="1.3" step="0.05" value="1"></label>
+        <label class="switch-row"><span>صداهای اعلان (Web Audio)</span><input type="checkbox" id="setSfx2" class="switch"></label>
+        <label class="switch-row"><span>اعلان مرورگر در پایان تایمر</span><input type="checkbox" id="setNotif" class="switch"></label>
+        <button class="btn btn-soft" id="btnNotifPerm"><svg class="ic"><use href="#i-bell"/></svg> فعال‌سازی مجوز اعلان‌ها</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic ic-blue"><use href="#i-sparkle"/></svg> هوش مصنوعی (AvalAI)</h3></div>
+      <div class="form">
+        <label>کلید API<input type="password" id="setApiKey" placeholder="aa-…"></label>
+        <label>مدل (معمولی و باهوش)<select id="setModel">
+          <option value="gpt-4.1-mini">gpt-4.1-mini (پیشنهادی)</option>
+          <option value="gpt-4.1-nano">gpt-4.1-nano (اقتصادی)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (اقتصادی)</option>
+        </select></label>
+        <div class="hint" id="aiStatusHint"></div>
+        <button class="btn btn-primary" id="btnAiTest"><svg class="ic"><use href="#i-sparkle"/></svg> تست اتصال</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic ic-orange"><use href="#i-info"/></svg> محدودهٔ دقیق امتحان هر درس</h3></div>
+      <p class="hint">یکی از سه نکتهٔ مهم برنامه: محدودهٔ دقیق هر درس را از روی آخرین درس تدریس‌شده وارد کن تا سؤال‌ها و آزمون‌ها دقیق‌تر شوند.</p>
+      <div class="form" id="examRanges"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic"><use href="#i-save"/></svg> داده‌ها</h3></div>
+      <div class="form">
+        <button class="btn btn-soft" id="btnExportData2"><svg class="ic"><use href="#i-download"/></svg> خروجی JSON از همهٔ داده‌ها</button>
+        <label class="file-label">بازیابی از فایل<input type="file" id="importFile" accept="application/json"></label>
+        <button class="btn btn-danger-ghost" id="btnResetAll"><svg class="ic"><use href="#i-trash"/></svg> پاک کردن همهٔ داده‌ها</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3><svg class="ic ic-mint"><use href="#i-info"/></svg> دربارهٔ اجرا</h3></div>
+      <p class="hint" style="line-height:2">
+        برای اجرای آفلاین، فایل <code>index.html</code> را با یک مرورگر باز کن؛ همهٔ امکانات پایه (روتین، تایمر، گوینده، آزمون از بانک سؤال، ذخیره‌سازی) بدون اینترنت کار می‌کند.<br>
+        صدای گوینده پس از اولین تعامل تو فعال می‌شود (سیاست مرورگرها).<br>
+        تولید سؤال با هوش مصنوعی و گفتگو با دستیار به اینترنت نیاز دارد.
+      </p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== فوتر / واترمارک سازنده ===== -->
+<footer class="app-footer">
+  <svg class="f-logo" viewBox="0 0 64 64" aria-hidden="true">
+    <rect x="3" y="3" width="58" height="58" rx="18" fill="url(#logoGrad)"/>
+    <path d="M17 40c4.5 3.4 9.7 4.8 15 4.8S42.5 43.4 47 40" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M32 15v24M21.5 21.5L32 27.5l10.5-6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="f-text">
+    <strong>StudyFlow</strong> – دستیار هوشمند مطالعه
+    <span class="f-wm">ساخت <b>محمد ادیب محمدی</b></span>
+  </div>
+</footer>
+
+<!-- ===== مودال عمومی ===== -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="modalClose"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
