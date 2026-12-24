@@ -321,8 +321,8 @@ const ROUTINE = {
 
 /* ---------- پیکربندی هوش مصنوعی (AvalAI – سازگار با OpenAI) ---------- */
 const AI_CONFIG = {
-  baseUrl: "https://api.avalai.ir/v1/chat/completions",
-  defaultModel: "gpt-4.1-mini",     // مدل معمولی اما باهوش – سریع و سبک
-  fallbackModel: "gpt-4.1-nano",    // جایگزین اقتصادی در صورت خطا
-  apiKey: "#" // کلید پیش‌فرض کاربر (قابل تغییر در تنظیمات)
+  // baseUrl: "https://api.avalai.ir/v1/chat/completions",
+  // defaultModel: "gpt-4.1-mini",     // مدل معمولی اما باهوش – سریع و سبک
+  // fallbackModel: "gpt-4.1-nano",    // جایگزین اقتصادی در صورت خطا
+  // apiKey: "#" // کلید پیش‌فرض کاربر (قابل تغییر در تنظیمات)
 };
